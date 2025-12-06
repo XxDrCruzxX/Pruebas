@@ -1,0 +1,156 @@
+{% extends 'personnel_control/base.html' %}
+
+{% block title %}Dashboard - Control de Personal{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2 class="mb-3"><i class="bi bi-speedometer2"></i> Dashboard - {{ hoy|date:"d/m/Y" }}</h2>
+    </div>
+</div>
+
+<!-- Resumen por Estado -->
+<div class="row g-4 mb-4">
+    <div class="col-md-6 col-lg-4 col-xl">
+        <div class="card text-white bg-success h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-subtitle mb-2 text-white-50">Disponible</h6>
+                        <h2 class="card-title mb-0">{{ resumen.disponible }}</h2>
+                    </div>
+                    <i class="bi bi-check-circle-fill fs-1"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-lg-4 col-xl">
+        <div class="card text-white bg-warning h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-subtitle mb-2 text-white-50">En Misión</h6>
+                        <h2 class="card-title mb-0">{{ resumen.mision }}</h2>
+                    </div>
+                    <i class="bi bi-geo-alt-fill fs-1"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-lg-4 col-xl">
+        <div class="card text-white bg-danger h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-subtitle mb-2 text-white-50">Reposo</h6>
+                        <h2 class="card-title mb-0">{{ resumen.reposo }}</h2>
+                    </div>
+                    <i class="bi bi-heart-pulse-fill fs-1"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-lg-4 col-xl">
+        <div class="card text-white bg-info h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-subtitle mb-2 text-white-50">Fin de Semana</h6>
+                        <h2 class="card-title mb-0">{{ resumen.fin_semana }}</h2>
+                    </div>
+                    <i class="bi bi-calendar-week-fill fs-1"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-lg-4 col-xl">
+        <div class="card text-white bg-secondary h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-subtitle mb-2 text-white-50">Tiempo Disponibilidad</h6>
+                        <h2 class="card-title mb-0">{{ resumen.tiempo_disponibilidad }}</h2>
+                    </div>
+                    <i class="bi bi-clock-fill fs-1"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Movimientos del Día -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-list-ul"></i> Movimientos del Día</h5>
+                <span class="badge bg-light text-primary">{{ cambios_hoy.count }} registros</span>
+            </div>
+            <div class="card-body p-0">
+                {% if cambios_hoy %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Hora</th>
+                                <th>Personal</th>
+                                <th>Rango</th>
+                                <th>Estado</th>
+                                <th>Registrado Por</th>
+                                <th>Observaciones</th>
+                                {% if user.is_superuser %}
+                                <th class="text-end">Acciones</th>
+                                {% endif %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for cambio in cambios_hoy %}
+                            <tr>
+                                <td>{{ cambio.hora|date:"H:i" }}</td>
+                                <td>
+                                    <a href="{% url 'personnel_control:personnel_detail' cambio.personal.pk %}"
+                                        class="text-decoration-none">
+                                        {{ cambio.personal.nombre }}
+                                    </a>
+                                </td>
+                                <td>{{ cambio.personal.rango }}</td>
+                                <td>
+                                    <span class="badge estado-{{ cambio.estado }}">
+                                        {{ cambio.get_estado_display }}
+                                    </span>
+                                </td>
+                                <td>{{ cambio.registrado_por.username }}</td>
+                                <td>{{ cambio.observaciones|default:"-" }}</td>
+                                {% if user.is_superuser %}
+                                <td class="text-end">
+                                    <a href="{% url 'personnel_control:edit_status' cambio.pk %}"
+                                        class="btn btn-sm btn-outline-primary" title="Editar">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <a href="{% url 'personnel_control:delete_status' cambio.pk %}"
+                                        class="btn btn-sm btn-outline-danger" title="Eliminar"
+                                        onclick="return confirm('¿Está seguro de eliminar este registro?')">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </td>
+                                {% endif %}
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-info-circle text-muted" style="font-size: 3rem;"></i>
+                    <p class="text-muted mt-3">No hay movimientos registrados para hoy</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

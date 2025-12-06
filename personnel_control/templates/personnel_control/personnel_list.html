@@ -1,0 +1,70 @@
+{% extends 'personnel_control/base.html' %}
+
+{% block title %}Personal - Control de Personal{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2 class="mb-3"><i class="bi bi-person-lines-fill"></i> Lista de Personal</h2>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Todo el Personal</h5>
+                <span class="badge bg-light text-primary">{{ personal_list.count }} personas</span>
+            </div>
+            <div class="card-body p-0">
+                {% if personal_list %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Nombre</th>
+                                <th>Rango</th>
+                                <th>Identificación</th>
+                                <th>Estado Actual</th>
+                                <th class="text-end">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for person in personal_list %}
+                            <tr>
+                                <td>{{ person.nombre }}</td>
+                                <td>{{ person.rango }}</td>
+                                <td>{{ person.identificacion }}</td>
+                                <td>
+                                    {% with estado=person.get_current_status_value %}
+                                    {% if estado %}
+                                    <span class="badge estado-{{ estado }}">
+                                        {{ person.get_current_status }}
+                                    </span>
+                                    {% else %}
+                                    <span class="badge bg-secondary">Sin registro</span>
+                                    {% endif %}
+                                    {% endwith %}
+                                </td>
+                                <td class="text-end">
+                                    <a href="{% url 'personnel_control:personnel_detail' person.pk %}"
+                                        class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-eye"></i> Ver Historial
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-people text-muted" style="font-size: 3rem;"></i>
+                    <p class="text-muted mt-3">No hay personal registrado</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,104 @@
+/* Custom Styles for Personnel Control System */
+
+/* Estado badges */
+.badge.estado-disponible {
+    background-color: #28a745 !important;
+    color: white;
+}
+
+.badge.estado-mision {
+    background-color: #ffc107 !important;
+    color: #212529;
+}
+
+.badge.estado-reposo {
+    background-color: #dc3545 !important;
+    color: white;
+}
+
+.badge.estado-fin_semana {
+    background-color: #17a2b8 !important;
+    color: white;
+}
+
+.badge.estado-tiempo_disponibilidad {
+    background-color: #6c757d !important;
+    color: white;
+}
+
+/* Cards hover effect */
+.card {
+    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+/* Table improvements */
+.table-hover tbody tr:hover {
+    background-color: rgba(0, 123, 255, 0.05);
+    cursor: pointer;
+}
+
+/* Animation for alerts */
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.alert {
+    animation: slideIn 0.3s ease-in-out;
+}
+
+/* Responsive improvements */
+@media (max-width: 768px) {
+    .card-body h2 {
+        font-size: 1.5rem;
+    }
+    
+    .table {
+        font-size: 0.875rem;
+    }
+}
+
+/* Footer sticky */
+footer {
+    margin-top: auto;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+main {
+    flex: 1;
+}
+
+/* Better form styling */
+.form-select:focus,
+.form-control:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+}
+
+/* Status cards in dashboard */
+.bg-success, .bg-warning, .bg-danger, .bg-info, .bg-secondary {
+    border: none;
+}
+
+/* Breadcrumb styling */
+.breadcrumb {
+    background-color: #f8f9fa;
+    padding: 0.75rem 1rem;
+    border-radius: 0.25rem;
+}

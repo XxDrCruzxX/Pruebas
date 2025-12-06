@@ -1,0 +1,121 @@
+{% extends 'personnel_control/base.html' %}
+
+{% block title %}{{ person.nombre }} - Detalle{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'personnel_control:personnel_list' %}">Personal</a></li>
+                <li class="breadcrumb-item active">{{ person.nombre }}</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-person-badge"></i> Información del Personal</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="text-muted small">Nombre Completo</label>
+                        <p class="fw-bold">{{ person.nombre }}</p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="text-muted small">Rango</label>
+                        <p class="fw-bold">{{ person.rango }}</p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="text-muted small">Identificación</label>
+                        <p class="fw-bold">{{ person.identificacion }}</p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="text-muted small">Estado Actual</label>
+                        <p>
+                            {% with estado=person.get_current_status_value %}
+                            {% if estado %}
+                            <span class="badge estado-{{ estado }} fs-6">
+                                {{ person.get_current_status }}
+                            </span>
+                            {% else %}
+                            <span class="badge bg-secondary fs-6">Sin registro</span>
+                            {% endif %}
+                            {% endwith %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="bi bi-bar-chart-fill"></i> Estadísticas</h5>
+            </div>
+            <div class="card-body">
+                <p class="mb-2">
+                    <strong>Total de Registros:</strong><br>
+                    <span class="fs-3">{{ historial.count }}</span>
+                </p>
+                <hr>
+                <p class="mb-0 small text-muted">
+                    Registrado desde: {{ person.created_at|date:"d/m/Y" }}
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-clock-history"></i> Historial de Cambios de Estado</h5>
+            </div>
+            <div class="card-body p-0">
+                {% if historial %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Hora</th>
+                                <th>Estado</th>
+                                <th>Registrado Por</th>
+                                <th>Observaciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for cambio in historial %}
+                            <tr>
+                                <td>{{ cambio.fecha|date:"d/m/Y" }}</td>
+                                <td>{{ cambio.hora|date:"H:i" }}</td>
+                                <td>
+                                    <span class="badge estado-{{ cambio.estado }}">
+                                        {{ cambio.get_estado_display }}
+                                    </span>
+                                </td>
+                                <td>{{ cambio.registrado_por.username }}</td>
+                                <td>{{ cambio.observaciones|default:"-" }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-info-circle text-muted" style="font-size: 3rem;"></i>
+                    <p class="text-muted mt-3">No hay registros de cambios de estado</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
